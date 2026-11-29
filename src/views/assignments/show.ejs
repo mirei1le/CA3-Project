@@ -6,7 +6,7 @@
   <% if (canManage) { %>
     <div class="actions">
       <a class="button" href="/assignments/<%= assignment._id %>/edit">Edit</a>
-      <form method="post" action="/assignments/<%= assignment._id %>/delete" onsubmit="return confirm('Delete this assignment and all its submissions?')">
+      <form method="post" action="/assignments/<%= assignment._id %>/delete" data-confirm="Delete this assignment and all its submissions?">
         <button type="submit" class="danger">Delete</button>
       </form>
     </div>
@@ -41,7 +41,7 @@
         </tr>
         <tr><th>Feedback</th><td><%= mySubmission.feedback %></td></tr>
       </table>
-      <form method="post" action="/submissions/<%= mySubmission._id %>/delete" onsubmit="return confirm('Delete your submission?')">
+      <form method="post" action="/submissions/<%= mySubmission._id %>/delete" data-confirm="Delete your submission?">
         <button type="submit" class="danger">Delete submission</button>
       </form>
     <% } else { %>
@@ -53,10 +53,11 @@
     <h2><%= mySubmission ? 'Replace submission' : 'Upload submission' %></h2>
     <form method="post" action="/assignments/<%= assignment._id %>/submit" enctype="multipart/form-data">
       <label for="file">File</label>
-      <input type="file" id="file" name="file" required>
+      <input type="file" id="file" name="file" accept=".pdf,.docx,.txt,.zip" required>
+      <p class="muted">PDF, DOCX, TXT or ZIP, up to <%= maxFileSizeMb %> MB.</p>
 
       <label for="comment">Comment (optional)</label>
-      <textarea id="comment" name="comment" rows="2"></textarea>
+      <textarea id="comment" name="comment" rows="2" maxlength="1000"></textarea>
 
       <button type="submit">Upload</button>
     </form>

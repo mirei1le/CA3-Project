@@ -18,8 +18,23 @@ Open a terminal (PowerShell on Windows, Terminal on Mac) and run:
 ```
 git clone https://github.com/mirei1le/CA3-Project.git
 cd CA3-Project
-git checkout v0
+git checkout v1
 ```
+
+Use `git checkout v0` instead if you want the original version with no security work.
+
+## 2b. Create your secrets file (v1 and later)
+
+From v1 onwards the portal needs a secret to sign login sessions, and it will not start without
+one. Copy the example file:
+
+```
+copy .env.example .env
+```
+
+(On Mac: `cp .env.example .env`.) Then open `.env` in Notepad and replace
+`change-me-to-a-long-random-string` with any long random text. Never commit `.env`; Git already
+ignores it.
 
 ## 3. Start the portal
 
@@ -59,11 +74,13 @@ More demo accounts are listed in [README.md](README.md).
 
 - **Your data is your own.** Everyone has a separate database on their own computer. Changes you
   make do not appear for anyone else.
-- **Only run it locally.** v0 has no security hardening yet.
+- **Only run it locally.** v0 has no security hardening, and v1 has not been independently tested yet.
 - **To look inside the database**, install MongoDB Compass and connect to
   `mongodb://localhost:27017` while the portal is running. The data is in `student_portal`.
 
 ## If something goes wrong
+
+- **"SESSION_SECRET must be set"**: you skipped step 2b. Create the `.env` file and try again.
 
 - **"error during connect ... dockerDesktopLinuxEngine"**: Docker Desktop is not running. Open it,
   wait for "Engine running", and try again.

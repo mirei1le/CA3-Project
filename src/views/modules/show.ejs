@@ -59,7 +59,7 @@
       <% if (canManage) { %>
         <div class="actions">
           <a href="/announcements/<%= a._id %>/edit">Edit</a>
-          <form method="post" action="/announcements/<%= a._id %>/delete" onsubmit="return confirm('Delete this announcement?')">
+          <form method="post" action="/announcements/<%= a._id %>/delete" data-confirm="Delete this announcement?">
             <button type="submit" class="link danger">Delete</button>
           </form>
         </div>

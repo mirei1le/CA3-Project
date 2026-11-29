@@ -17,9 +17,22 @@ own branch:
 | `v1` | AI-secured | After prompting AI to implement the documented security requirements |
 | `v2` | Verified / remediated | After testing, justified remediation and regression testing |
 
-This is **v0**. It is not hardened and must only be run locally. See
-[docs/V0_BASELINE.md](docs/V0_BASELINE.md) for what it does and does not include, and
-[docs/AI_USAGE.md](docs/AI_USAGE.md) for the record of how AI was used to build it.
+This is the **v1** branch: v0 plus all six security stories, each added by its owner with AI. See
+[docs/SECURITY_REQUIREMENTS.md](docs/SECURITY_REQUIREMENTS.md) for the stories and
+[docs/AI_USAGE.md](docs/AI_USAGE.md) for the record of how AI was used. v1 has not been
+independently verified yet, so it must still only be run locally.
+
+| Story | Owner | In v1 |
+| --- | --- | --- |
+| SEC-01 Authentication | Cheryl Donga | Added |
+| SEC-02 Session management | Cheryl Donga | Added |
+| SEC-03 Authorisation | Mireille Aka | Added |
+| SEC-04 Data protection | Mireille Aka | Added |
+| SEC-05 Input validation | Chinedu Nkem | Added |
+| SEC-06 Error handling and logging | Chinedu Nkem | Added |
+
+Admins can see recent security events at http://localhost:3000/admin/logs. The full log is in
+`logs/security.log` inside the app container (`docker compose exec app cat logs/security.log`).
 
 ## Features
 
@@ -37,7 +50,8 @@ This is **v0**. It is not hardened and must only be run locally. See
 - Node.js with Express 5 (server) and EJS (server-rendered pages)
 - MongoDB with Mongoose (database)
 - express-session with connect-mongo (login sessions stored in MongoDB)
-- Multer (file uploads), bcryptjs (password hashing)
+- Multer (file uploads), argon2 and bcryptjs (password hashing)
+- helmet (security headers), zod (input validation), pino (security logging)
 - Docker Compose (runs the app and the database together)
 
 ## Running the application
@@ -47,9 +61,11 @@ New to the project? Follow the step-by-step [SETUP.md](SETUP.md) instead.
 ### Option 1: Docker (recommended)
 
 ```
+copy .env.example .env
 docker compose up --build
 ```
 
+Edit `.env` and set your own `SESSION_SECRET` first (on Mac use `cp` instead of `copy`).
 Then open http://localhost:3000. The first start fills the database with demo data.
 
 To stop: `docker compose down` (add `-v` to also delete the database and uploaded files).
@@ -69,7 +85,9 @@ Settings can be changed with environment variables:
 | --- | --- | --- |
 | `PORT` | `3000` | Port the web server listens on |
 | `MONGO_URL` | `mongodb://localhost:27017/student_portal` | Database connection string |
-| `SESSION_SECRET` | built-in development value | Secret used to sign the session cookie |
+| `SESSION_SECRET` | none (required) | Secret used to sign the session cookie; set it in `.env` (see `.env.example`) |
+| `ENCRYPTION_KEY` | built-in value | 32-character key used to encrypt personal details (SEC-04) |
+| `SESSION_COOKIE_SECURE` | `false` | Set to `true` to send the session cookie over HTTPS only |
 
 ### Demo accounts
 
@@ -103,6 +121,8 @@ src/
   app.js            Express setup, sessions, route registration, start-up
   seed.js           Demo data
   middleware/       Login and role checks
+  security/         Validation schemas, upload checks, security logger (SEC-05, SEC-06)
+  utils/            Field encryption (SEC-04)
   models/           Mongoose models: User, Module, Announcement, Assignment, Submission
   routes/           One file per area: auth, dashboard, profile, modules, announcements,
                     assignments, submissions, grades, admin
@@ -110,7 +130,8 @@ src/
   public/           Stylesheet
 uploads/            Uploaded assignment files (not committed)
 test/smoke.js       Functional smoke test
-docs/               AI usage record and v0 baseline notes
+logs/               Security log (not committed)
+docs/               Security requirements, AI usage record and v0 baseline notes
 ```
 
 ## Third-party software and licences
@@ -126,6 +147,10 @@ docs/               AI usage record and v0 baseline notes
 | connect-mongo | 6.0.0 | MIT | https://www.npmjs.com/package/connect-mongo |
 | bcryptjs | 3.0.3 | BSD-3-Clause | https://www.npmjs.com/package/bcryptjs |
 | multer | 2.5.0 | MIT | https://www.npmjs.com/package/multer |
+| argon2 | 0.45.2 | MIT | https://www.npmjs.com/package/argon2 |
+| helmet | 8.3.0 | MIT | https://www.npmjs.com/package/helmet |
+| zod | 4.6.7 | MIT | https://www.npmjs.com/package/zod |
+| pino | 10.4.0 | MIT | https://www.npmjs.com/package/pino |
 
 The application code was generated with AI assistance for this project (see
 [docs/AI_USAGE.md](docs/AI_USAGE.md)). No code was reused from other projects.

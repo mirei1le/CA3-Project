@@ -26,7 +26,7 @@
           <td><%= u.phone %></td>
           <td class="actions">
             <a href="/admin/users/<%= u._id %>/edit">Edit</a>
-            <form method="post" action="/admin/users/<%= u._id %>/delete" onsubmit="return confirm('Delete this user?')">
+            <form method="post" action="/admin/users/<%= u._id %>/delete" data-confirm="Delete this user?">
               <button type="submit" class="link danger">Delete</button>
             </form>
           </td>

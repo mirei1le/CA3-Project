@@ -337,3 +337,76 @@ label.check {
 .announcement p {
   margin: 0.25rem 0;
 }
+
+/* ---------- Security log ---------- */
+
+code {
+  background: #eef1f3;
+  padding: 0.05rem 0.3rem;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+
+.container.wide {
+  max-width: 1280px;
+}
+
+.log-table {
+  table-layout: fixed;
+}
+
+.log-table td {
+  font-size: 0.85rem;
+}
+
+.log-table .col-time {
+  width: 110px;
+}
+
+.log-table .col-event {
+  width: 190px;
+}
+
+.log-table .col-user {
+  width: 150px;
+}
+
+.log-table .col-request {
+  width: 260px;
+}
+
+.log-event {
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.log-request {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.log-details {
+  font-family: Consolas, 'DejaVu Sans Mono', monospace;
+  font-size: 0.78rem;
+  word-break: break-word;
+}
+
+.log-warn td:first-child {
+  border-left: 3px solid #e0a800;
+}
+
+.log-error td:first-child {
+  border-left: 3px solid #b42318;
+}
+
+.tag-success {
+  background: #e3f4e8;
+}
+
+.tag-failure,
+.tag-denied,
+.tag-rejected,
+.tag-error {
+  background: #fde8e6;
+}

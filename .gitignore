@@ -4,3 +4,6 @@ node_modules/
 # Uploaded files are not committed (the folder itself is kept)
 uploads/*
 !uploads/.gitkeep
+
+# Security log (SEC-06)
+logs/

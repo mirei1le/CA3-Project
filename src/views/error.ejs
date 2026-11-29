@@ -3,6 +3,16 @@
 <div class="card narrow">
   <h1><%= title %></h1>
   <p><%= message %></p>
+  <% if (typeof details !== 'undefined' && details && details.length) { %>
+    <ul>
+      <% details.forEach((d) => { %>
+        <li><%= d %></li>
+      <% }) %>
+    </ul>
+  <% } %>
+  <% if (typeof reference !== 'undefined' && reference) { %>
+    <p class="muted">Reference: <%= reference %></p>
+  <% } %>
   <p><a href="/">Back to the dashboard</a></p>
 </div>
 

@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const Module = require('../models/Module');
 const Announcement = require('../models/Announcement');
@@ -29,13 +30,15 @@ router.get('/', requireLogin, async (req, res) => {
   const modules = await Module.find(moduleFilter).populate('lecturer').sort('code');
   const moduleIds = modules.map((m) => m._id);
 
-  const announcements = await Announcement.find({ module: { $in: moduleIds } })
+  // SEC-05.2: these $in filters are built by the app (not from user input), so they are
+  // marked as trusted for Mongoose's filter sanitisation
+  const announcements = await Announcement.find({ module: mongoose.trusted({ $in: moduleIds }) })
     .populate('module')
     .populate('author')
     .sort('-createdAt')
     .limit(5);
 
-  const assignments = await Assignment.find({ module: { $in: moduleIds } })
+  const assignments = await Assignment.find({ module: mongoose.trusted({ $in: moduleIds }) })
     .populate('module')
     .sort('dueDate');
 
@@ -55,7 +58,7 @@ router.get('/', requireLogin, async (req, res) => {
   // Lecturer: count submissions that still need a grade
   const assignmentIds = assignments.map((a) => a._id);
   const toGrade = await Submission.countDocuments({
-    assignment: { $in: assignmentIds },
+    assignment: mongoose.trusted({ $in: assignmentIds }),
     grade: null,
   });
   res.render('dashboard', { title: 'Dashboard', modules, announcements, assignments, toGrade });

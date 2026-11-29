@@ -31,7 +31,7 @@
           <% if (currentUser.role === 'admin') { %>
             <td class="actions">
               <a href="/admin/modules/<%= m._id %>/edit">Edit</a>
-              <form method="post" action="/admin/modules/<%= m._id %>/delete" onsubmit="return confirm('Delete this module and everything in it?')">
+              <form method="post" action="/admin/modules/<%= m._id %>/delete" data-confirm="Delete this module and everything in it?">
                 <button type="submit" class="link danger">Delete</button>
               </form>
             </td>

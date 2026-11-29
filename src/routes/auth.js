@@ -2,6 +2,9 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const argon2 = require('argon2');
 const User = require('../models/User');
+const { validate } = require('../security/validate');
+const schemas = require('../security/schemas');
+const { securityEvent, clip } = require('../security/logger');
 
 const router = express.Router();
 
@@ -19,7 +22,8 @@ const MAX_FAILED_ATTEMPTS = 5;
 const LOCK_DURATION_MS = 15 * 60 * 1000;
 
 // SEC-01: Secure authentication
-router.post('/login', async (req, res, next) => {
+// SEC-05: email and password must both be plain strings (no objects such as {"$ne": null})
+router.post('/login', validate({ body: schemas.login }), async (req, res, next) => {
   const loginFailed = () => {
     req.session.flash = {
       type: 'error',
@@ -46,11 +50,15 @@ router.post('/login', async (req, res, next) => {
     });
 
     if (!user) {
+      // SEC-06.4
+      securityEvent(req, 'auth.login.failure', 'failure', { reason: 'unknown_email', attemptedEmail: clip(email) }, 'warn');
       return loginFailed();
     }
 
     // Reject login attempts while the account is locked
     if (user.lockUntil && user.lockUntil > new Date()) {
+      // SEC-06.4
+      securityEvent(req, 'auth.login.failure', 'failure', { reason: 'account_locked', targetUserId: user._id.toString() }, 'warn');
       return loginFailed();
     }
 
@@ -89,6 +97,19 @@ router.post('/login', async (req, res, next) => {
       }
 
       await user.save();
+
+      // SEC-06.4
+      securityEvent(req, 'auth.login.failure', 'failure', {
+        reason: 'wrong_password',
+        targetUserId: user._id.toString(),
+        failedAttempts: user.failedLoginAttempts,
+      }, 'warn');
+      if (user.lockUntil) {
+        securityEvent(req, 'auth.account_locked', 'denied', {
+          targetUserId: user._id.toString(),
+          lockedUntil: user.lockUntil.toISOString(),
+        }, 'warn');
+      }
       return loginFailed();
     }
 
@@ -104,7 +125,7 @@ router.post('/login', async (req, res, next) => {
     user.lockUntil = null;
     await user.save();
 
-    
+
     // SEC-02: Regenerate session ID after successful login
     return req.session.regenerate((err) => {
       if (err) return next(err);
@@ -118,6 +139,9 @@ router.post('/login', async (req, res, next) => {
 
       // Start tracking activity from the moment of login
       req.session.lastActivityAt = Date.now();
+
+      // SEC-06.4
+      securityEvent(req, 'auth.login.success', 'success', { passwordHashUpgraded: upgradeHash });
 
       req.session.save((saveErr) => {
         if (saveErr) return next(saveErr);
@@ -134,6 +158,11 @@ router.post('/login', async (req, res, next) => {
 
  // SEC-02: Secure logout
 router.get('/logout', (req, res, next) => {
+  // SEC-06.4
+  if (req.session.user) {
+    securityEvent(req, 'auth.logout', 'success');
+  }
+
   req.session.destroy((err) => {
     if (err) return next(err);
 
