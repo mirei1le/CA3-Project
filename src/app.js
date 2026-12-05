@@ -45,11 +45,17 @@ app.use((req, res, next) => {
 // - X-Powered-By is removed so the framework is not advertised
 // - X-Content-Type-Options: nosniff stops browsers guessing a file's type
 // upgrade-insecure-requests is turned off because the portal runs on plain http://localhost.
+// SEC-05.4 (v2 fix): styles and fonts may only come from the portal itself. v1 kept helmet's
+// defaults, which allow styles and fonts from any https: site plus inline styles (ZAP: "CSP:
+// Wildcard Directive" and "style-src unsafe-inline"). The pages use one stylesheet
+// (/style.css), no inline styles and no outside fonts, so nothing else is needed.
 app.use(
   helmet({
     contentSecurityPolicy: {
       directives: {
         upgradeInsecureRequests: null,
+        styleSrc: ["'self'"],
+        fontSrc: ["'self'"],
       },
     },
   })
