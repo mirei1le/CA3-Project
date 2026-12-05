@@ -6,6 +6,7 @@
 // - Every string has a maximum length.
 // - Record IDs must be 24-character hexadecimal MongoDB ObjectIds.
 // - Fields with a fixed format (email, role, dates, numbers, codes) are checked against it.
+// - Free text may not contain control characters (v2 fix, see noControlChars below).
 
 const { z } = require('zod');
 
@@ -13,11 +14,30 @@ const { z } = require('zod');
 
 const objectId = z.string().regex(/^[a-f0-9]{24}$/i, 'must be a valid record ID');
 
+// SEC-05.1 (v2 fix): control characters are never valid in text. In v1, a search for "%00"
+// (a NUL character) passed validation, MongoDB then refused the regular expression, and the
+// user got a 500 error page instead of a 400 (found by the ZAP active scan, see D-03).
+// Tabs and line breaks are still allowed, because descriptions and feedback are multi-line.
+const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
+const noControlChars = (value) => !CONTROL_CHARS.test(value);
+const NO_CONTROL_CHARS = 'must not contain control characters';
+
 const requiredText = (max) =>
-  z.string().trim().min(1, 'is required').max(max, `must be at most ${max} characters`);
+  z
+    .string()
+    .trim()
+    .min(1, 'is required')
+    .max(max, `must be at most ${max} characters`)
+    .refine(noControlChars, NO_CONTROL_CHARS);
 
 const optionalText = (max) =>
-  z.string().trim().max(max, `must be at most ${max} characters`).optional().default('');
+  z
+    .string()
+    .trim()
+    .max(max, `must be at most ${max} characters`)
+    .refine(noControlChars, NO_CONTROL_CHARS)
+    .optional()
+    .default('');
 
 const email = z
   .string()
@@ -84,7 +104,13 @@ const idList = z.preprocess(
 const idParams = z.object({ id: objectId });
 
 const searchQuery = z.object({
-  q: z.string().trim().max(50, 'search text must be at most 50 characters').optional().default(''),
+  q: z
+    .string()
+    .trim()
+    .max(50, 'search text must be at most 50 characters')
+    .refine(noControlChars, NO_CONTROL_CHARS)
+    .optional()
+    .default(''),
 });
 
 const empty = z.object({});
@@ -92,7 +118,13 @@ const empty = z.object({});
 // ---------- Auth and profile ----------
 
 const login = z.object({
-  email: z.string().trim().toLowerCase().min(1, 'is required').max(254, 'is too long'),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(1, 'is required')
+    .max(254, 'is too long')
+    .refine(noControlChars, NO_CONTROL_CHARS),
   password: z.string().min(1, 'is required').max(200, 'is too long'),
 });
 
