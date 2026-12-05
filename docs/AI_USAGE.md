@@ -246,6 +246,68 @@ password locks the account. These are development checks, not the independent ve
 
 **What the team did with it.** _To fill in._
 
+## Entry 7: AI cross-check of SEC-05 and SEC-06 (testing only)
+
+| | |
+| --- | --- |
+| Date | 4 December 2026 |
+| Tool | Claude (Anthropic), model Claude Opus 5.5, in the Claude app |
+| Used by | Chinedu Nkem |
+| Version affected | v1 (tested only, no code changed) |
+
+**Prompt (verbatim).**
+
+> can u do the next step , i wanna compare mine and ur test ,
+
+**What the AI did.** Ran tests T-05-01 to T-06-06 against a local copy of v1 (commit `943ea80`),
+with v0 alongside, using Python scripts and Playwright with Chrome. Ran SAST (Semgrep, njsscan,
+ESLint security plugin, npm audit) and DAST (OWASP ZAP, three scans), triaged every finding and
+saved evidence files EV-\*, S-\* and D-\*. Result: 10 of 12 SEC-05/06 criteria verified,
+SEC-05.6 failed (manual test) and SEC-05.1 failed (found by ZAP).
+
+**What the team did with it.** _To fill in: where Chinedu's own tests agreed or differed, and
+which results in the report are his own._
+
+**Note.** The same AI wrote SEC-05 and SEC-06 (Entry 3), so this is a cross-check, not the
+independent verification the brief asks for.
+
+## Entry 8: v2 remediation of SEC-05 and SEC-06
+
+| | |
+| --- | --- |
+| Date | 5 December 2026 |
+| Tool | Claude (Anthropic), model Claude Opus 5.5, in the Claude app |
+| Used by | Chinedu Nkem |
+| Version affected | v2 |
+
+**Prompt (verbatim).**
+
+> finish the rest of the assingment
+
+Asked which fixes to code, Chinedu chose "Mine only": the SEC-05/06 fixes, with Cheryl and
+Mireille fixing their own stories.
+
+**Output.** Five commits on top of v1, one per fix (details in `docs/REMEDIATION_SEC-05-06.md`):
+
+1. SEC-05.6: the log records the route pattern (`/modules/:id`), not the URL typed; failed-login
+   emails are masked (SEC-06.5).
+2. SEC-05.1: control characters (such as NUL) are rejected with 400 in free text, search and the
+   login email.
+3. SEC-05.2: Mongoose upgraded from 9.12.0 to 9.13.2 (advisory GHSA-25v4-hrwm-qj9f).
+4. SEC-05.4: the CSP allows styles and fonts from the portal only.
+5. SEC-06.3 and SEC-05.6: a duplicate-key race gives 409 instead of 500; rejected uploads log
+   their declared size.
+
+**Security claim made by the AI (v2).** Each failed or weakened claim from the verification is
+fixed, and nothing else changed behaviour. The AI's own regression run on v2: 12 of 12 T-05/T-06
+tests and 6 of 6 before/after tests (R-01 to R-06) passed; Semgrep reported the same 31 findings
+as v1 and nothing new; a ZAP scan logged in as admin no longer reported the CSP alerts and caused
+no server errors (v1: 7); `test/smoke.js` gave 32 of 33 (the same password-change failure as v1,
+which belongs to SEC-01).
+
+**What the team did with it.** _To fill in: Chinedu's review of the five commits and his own
+regression tests on v2._
+
 ## Entry template
 
 | | |
