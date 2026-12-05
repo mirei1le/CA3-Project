@@ -150,15 +150,29 @@ app.use((req, res, next) => {
 });
 
 // Routes
-app.use('/', require('./routes/auth'));
-app.use('/', require('./routes/dashboard'));
-app.use('/profile', require('./routes/profile'));
-app.use('/modules', require('./routes/modules'));
-app.use('/announcements', require('./routes/announcements'));
-app.use('/assignments', require('./routes/assignments'));
-app.use('/submissions', require('./routes/submissions'));
-app.use('/grades', require('./routes/grades'));
-app.use('/admin', require('./routes/admin'));
+// SEC-05.6 (v2): each router is mounted through mount(), which records where the router
+// lives (req.routeMount) so the logger can write the route pattern (/modules/:id) instead
+// of the URL the user typed. Express resets req.baseUrl before errors reach the error handler.
+function mount(prefix, router) {
+  app.use(
+    prefix,
+    (req, res, next) => {
+      req.routeMount = req.baseUrl;
+      next();
+    },
+    router
+  );
+}
+
+mount('/', require('./routes/auth'));
+mount('/', require('./routes/dashboard'));
+mount('/profile', require('./routes/profile'));
+mount('/modules', require('./routes/modules'));
+mount('/announcements', require('./routes/announcements'));
+mount('/assignments', require('./routes/assignments'));
+mount('/submissions', require('./routes/submissions'));
+mount('/grades', require('./routes/grades'));
+mount('/admin', require('./routes/admin'));
 
 // 404 page
 app.use((req, res) => {
