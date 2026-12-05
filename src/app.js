@@ -207,6 +207,19 @@ app.use((err, req, res, next) => {
     title = 'Invalid request';
     message = 'The request could not be read, so nothing was saved.';
     securityEvent(req, 'input.validation_failed', 'rejected', { reason: err.type, reference }, 'warn');
+  } else if (err.code === 11000) {
+    // SEC-06.3 (v2): two requests saving the same unique value at the same moment (e.g. two
+    // "create user" posts with one email) both pass the route's "already exists" check, and
+    // the database's unique index stops the second. Found by ZAP (D-04). It already failed
+    // closed, but showed a 500; now it is a clear 409. Only field names are logged, because
+    // the duplicate value itself (e.g. an email) is personal data.
+    status = 409;
+    title = 'Already exists';
+    message = 'A record with these details already exists, so nothing was saved.';
+    securityEvent(req, 'data.duplicate_rejected', 'rejected', {
+      fields: Object.keys(err.keyPattern || {}),
+      reference,
+    }, 'warn');
   } else {
     status = 500;
     title = 'Something went wrong';

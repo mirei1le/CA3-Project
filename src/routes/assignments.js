@@ -114,6 +114,9 @@ router.post('/:id/submit', requireRole('student'), validate({ params: schemas.id
       reason: err.reason,
       assignmentId: req.params.id,
       size: req.file ? req.file.size : undefined,
+      // SEC-05.6 (v2): Multer stops a too-large file before it arrives, so req.file is empty.
+      // The request's declared size is logged instead (a number the browser sends, not content).
+      requestBytes: req.file ? undefined : Number(req.get('content-length')) || undefined,
     }, 'warn');
     req.session.flash = { type: 'error', text: err.message };
     return res.redirect(backToAssignment);
