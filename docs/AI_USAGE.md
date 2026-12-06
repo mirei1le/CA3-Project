@@ -73,19 +73,15 @@ report (sections 5.5 and 5.6) and were tested independently (sections 6.5 to 6.8
 | Used by | Cheryl Donga |
 | Version affected | v1 |
 
-**Prompt (summarised).** Prompt (summarised): Asked AI to implement SEC-01 authentication and SEC-02 session management, including secure password hashing, account lockout, session expiry and logout protection.
-
-**Security claims:** Passwords are securely hashed using Argon2id, invalid login attempts are rejected, accounts lock after five failed attempts, session IDs regenerate after login, and sessions expire after 15 minutes of inactivity.
-
-**What the team did with it: **I reviewed and manually tested the authentication and session controls using Docker, MongoDB and Chrome Developer Tools. The tests confirmed password hashing, account lockout, session regeneration and inactivity timeout.
+**Prompt (summarised).** Asked AI to implement SEC-01 authentication and SEC-02 session management, including secure password hashing, account lockout, session expiry and logout protection.
 
 **Output.** Argon2id hashing and account lockout (5 failed logins for 15 minutes), session-ID
 regeneration, a 15-minute inactivity timeout, secure session-cookie settings, cookie cleared on
 logout, and `SESSION_SECRET` made required.
 
-**Security claims.** _To fill in by Cheryl (one per acceptance criterion)._
+**Security claims.** Passwords are securely hashed using Argon2id, invalid login attempts are rejected, accounts lock after five failed attempts, session IDs regenerate after login, and sessions expire after 15 minutes of inactivity.
 
-**What the team did with it.** _To fill in by Cheryl._
+**What the team did with it.** I reviewed and manually tested the authentication and session controls using Docker, MongoDB and Chrome Developer Tools. The tests confirmed password hashing, account lockout, session regeneration and inactivity timeout.
 
 ## Entry 5 — v1, SEC-03 and SEC-04 (Mireille's stories)
 
