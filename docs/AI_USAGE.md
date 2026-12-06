@@ -69,7 +69,7 @@ report (sections 5.5 and 5.6) and were tested independently (sections 6.5 to 6.8
 | | |
 | --- | --- |
 | Date | 24 November 2026 (commit `a57073f`) |
-| Tool | Cheryl Donga |
+| Tool | Chat GPT |
 | Used by | Cheryl Donga |
 | Version affected | v1 |
 
