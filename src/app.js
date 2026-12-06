@@ -122,6 +122,7 @@ app.use((req, res, next) => {
 // Values available in every view
 function setViewLocals(req, res) {
   res.locals.currentUser = (req.session && req.session.user) || null;
+  res.locals.logoutCsrfToken = (req.session && req.session.logoutCsrfToken) || '';
   res.locals.flash = null;
   res.locals.details = null;
 

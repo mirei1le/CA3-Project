@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const argon2 = require('argon2');
@@ -140,8 +141,12 @@ router.post('/login', validate({ body: schemas.login }), async (req, res, next) 
       // Start tracking activity from the moment of login
       req.session.lastActivityAt = Date.now();
 
+      // SEC-02 v2: Generate a CSRF token for secure logout
+      req.session.logoutCsrfToken = crypto.randomBytes(32).toString('hex');
+
       // SEC-06.4
       securityEvent(req, 'auth.login.success', 'success', { passwordHashUpgraded: upgradeHash });
+
 
       req.session.save((saveErr) => {
         if (saveErr) return next(saveErr);
@@ -156,9 +161,27 @@ router.post('/login', validate({ body: schemas.login }), async (req, res, next) 
 
 
 
- // SEC-02: Secure logout
-router.get('/logout', (req, res, next) => {
-  // SEC-06.4
+// SEC-02 v2: Secure POST logout with CSRF protection
+router.post('/logout', (req, res, next) => {
+  if (!req.session.user) {
+    return res.redirect('/login');
+  }
+
+  const expectedToken = req.session.logoutCsrfToken;
+  const submittedToken = req.body?._csrf;
+
+  if (
+    typeof expectedToken !== 'string' ||
+    typeof submittedToken !== 'string' ||
+    !/^[0-9a-f]{64}$/.test(expectedToken) ||
+    !/^[0-9a-f]{64}$/.test(submittedToken) ||
+    !crypto.timingSafeEqual(
+      Buffer.from(expectedToken, 'hex'),
+      Buffer.from(submittedToken, 'hex')
+    )
+  ) {
+    return res.status(403).send('Forbidden');
+  }  // SEC-06.4
   if (req.session.user) {
     securityEvent(req, 'auth.logout', 'success');
   }

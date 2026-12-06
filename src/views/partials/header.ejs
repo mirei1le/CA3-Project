@@ -25,7 +25,11 @@
       <div class="user">
         <span><%= currentUser.name %></span>
         <span class="badge badge-<%= currentUser.role %>"><%= currentUser.role %></span>
-        <a href="/logout">Log out</a>
+
+<form action="/logout" method="POST" style="display: inline;">
+  <input type="hidden" name="_csrf" value="<%= logoutCsrfToken %>">
+  <button type="submit">Log out</button>
+</form>
       </div>
     <% } %>
   </header>
