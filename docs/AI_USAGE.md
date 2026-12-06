@@ -88,20 +88,48 @@ logout, and `SESSION_SECRET` made required.
 | | |
 | --- | --- |
 | Date | 26 November 2026 (commit `a5d96a0`, applied to `v1` unchanged) |
-| Tool | _To fill in by Mireille_ |
+| Tool |Copilot |
 | Used by | Mireille Aka |
 | Version affected | v1 |
 
-**Prompt (summarised).** _To fill in by Mireille._
+**Prompt (summarised).** 
+Asked AI to review the submission management routes and implement SEC‑03 authorisation controls so that students could only delete their own submissions and lecturers could only grade submissions for modules assigned to them.
 
-**Output.** Ownership checks in `submissions.js` (lecturers grade only their modules; students
-delete only their own submission) and AES encryption of phone, address and date of birth.
 
-**Security claims.** _To fill in by Mireille (one per acceptance criterion)._
+**Output.** 
+Additional ownership validation was added to the submission deletion route and module-authorisation validation was added to the grading route. Unauthorised requests return HTTP 403 Forbidden.
 
-**What the team did with it.** _To fill in by Mireille._
+**Security claims.** 
+Students can only delete their own submissions, lecturers can only grade submissions within their assigned modules, and unauthorised requests are rejected.
 
-## Entry 6 — Combining the three sets of stories into one v1
+**What the team did with it.** 
+I reviewed the generated code, implemented the changes in submissions.js and carried out manual testing. Ownership validation was confirmed through a direct request test which returned HTTP 403 Forbidden when another student's submission ID was used.
+
+## Entry 6 — v1, SEC-04 Data Protection (Mireille's stories)
+
+| | |
+| --- | --- |
+| Date | 26 November 2026 (commit a5d96a0) |
+| Tool |Copilot |
+| Used by | Mireille Aka |
+| Version affected | v1 |
+
+**Prompt (summarised).** 
+Asked AI to implement SEC‑04 data protection controls by encrypting phone numbers, addresses and dates of birth and storing the encryption key outside the application source code.
+
+
+**Output.** 
+An encryption utility was created and profile handling was updated to encrypt personal information before storage and decrypt it before display. The encryption key was configured using an environment variable.
+
+**Security claims.** 
+Personal information is protected through encryption at rest and the encryption key is stored outside the application source code.
+
+**What the team did with it.** 
+I reviewed and tested the implementation using MongoDB Compass. The users collection showed encrypted values for personal information fields and the profile page continued to display the information correctly after decryption.
+
+
+
+## Entry 8 — Combining the three sets of stories into one v1
 
 | | |
 | --- | --- |
@@ -125,7 +153,29 @@ SEC-03 respectively.
 
 **What the team did with it.** Chinedu reviewed the combined v1; no code was changed by hand.
 
-### Entry — v2, SEC-02 CSRF Remediation
+## Entry 7 — v2, SEC-03 Remediation
+
+| | |
+| --- | --- |
+| Date | 06 November 2026 (commit 2b605df)|
+| Tool |Copilot |
+| Used by | Mireille Aka |
+| Version affected | v2 |
+
+**Prompt (summarised).** 
+Asked AI to review the submission download functionality after retesting identified that a student could access another student's submission by modifying the submission ID in the URL.
+
+**Output.** 
+Ownership validation was added to the submission download route. Students can now access only their own submissions and lecturers can only access submissions associated with modules they teach.
+
+**Security claims.** 
+Unauthorised access to another student's uploaded submission is prevented and unauthorised requests return a Forbidden response.
+
+**What the team did with it.** 
+I reproduced the issue by downloading another student's submission while authenticated as Tom Walsh, implemented the AI-generated fix, and repeated the test. The application returned a Forbidden response after the fix was applied.
+
+
+### Entry 9 — v2, SEC-02 CSRF Remediation
 
 | | |
 | --- | --- |
