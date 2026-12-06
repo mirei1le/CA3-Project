@@ -1,8 +1,10 @@
 const crypto = require('crypto');
 
-const ENCRYPTION_KEY =
-  process.env.ENCRYPTION_KEY ||
-  '12345678901234567890123456789012';
+const ENCRYPTION_KEY = process.env.ENCRYPTION_KEY;
+
+if (!ENCRYPTION_KEY) {
+  throw new Error('ENCRYPTION_KEY environment variable is required');
+}
 
 const IV_LENGTH = 16;
 
