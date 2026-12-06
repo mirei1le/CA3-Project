@@ -131,9 +131,11 @@ SEC-03 respectively.
 
 ### Entry — v2, SEC-02 CSRF Remediation
 
-**Used by:** Cheryl Donga
-
-**Version affected:** v2
+| | |
+| --- | --- |
+| Date | 30 November 2026 |
+| Used by | Cheryl Donga |
+| Version affected | v2 |
 
 **Change:** Replaced GET logout with POST logout and added CSRF token validation.
 
