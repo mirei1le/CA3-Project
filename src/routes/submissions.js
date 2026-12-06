@@ -22,15 +22,62 @@ function submissionNotFound(res) {
 // SEC-05.5: the stored name is resolved inside the uploads folder only, and the file is
 // always sent as a download (Content-Disposition: attachment), never shown in the browser.
 router.get('/:id/download', requireLogin, validate({ params: schemas.idParams }), async (req, res) => {
-  const submission = await Submission.findById(req.params.id);
 
-  if (!submission) return submissionNotFound(res);
+ const submission = await Submission.findById(req.params.id);
 
-  const filePath = storedFilePath(submission.filename);
-  if (!filePath || !fs.existsSync(filePath)) {
-    return res.status(404).render('error', { title: 'Not found', message: 'The file for this submission is missing.' });
+ if (!submission) return submissionNotFound(res);
+
+ // Students may only download their own submissions
+ if (req.session.user.role === 'student') {
+  if (submission.student.toString() !== req.session.user.id) {
+   securityEvent(req, 'access.denied', 'denied', {
+    reason: 'not_submission_owner',
+    submissionId: req.params.id
+   }, 'warn');
+
+   return res.status(403).render('error', {
+    title: 'Forbidden',
+    message: 'You may only access your own submissions.'
+   });
   }
-  res.download(filePath, submission.originalName || 'submission');
+ }
+
+ // Lecturers may only download submissions for modules they teach
+ if (req.session.user.role === 'lecturer') {
+
+  const assignment = await Assignment.findById(submission.assignment);
+
+  if (!assignment) return submissionNotFound(res);
+
+  const moduleData = await Module.findById(assignment.module);
+
+  if (
+   !moduleData ||
+   !moduleData.lecturer ||
+   moduleData.lecturer.toString() !== req.session.user.id
+  ) {
+   securityEvent(req, 'access.denied', 'denied', {
+    reason: 'not_module_lecturer',
+    submissionId: req.params.id
+   }, 'warn');
+
+   return res.status(403).render('error', {
+    title: 'Forbidden',
+    message: 'You are not authorised to access this submission.'
+   });
+  }
+ }
+
+ const filePath = storedFilePath(submission.filename);
+
+ if (!filePath || !fs.existsSync(filePath)) {
+  return res.status(404).render('error', {
+   title: 'Not found',
+   message: 'The file for this submission is missing.'
+  });
+ }
+
+ res.download(filePath, submission.originalName || 'submission');
 });
 
 // Lecturer grades a submission
