@@ -69,11 +69,15 @@ report (sections 5.5 and 5.6) and were tested independently (sections 6.5 to 6.8
 | | |
 | --- | --- |
 | Date | 24 November 2026 (commit `a57073f`) |
-| Tool | _To fill in by Cheryl_ |
+| Tool | Cheryl Donga |
 | Used by | Cheryl Donga |
 | Version affected | v1 |
 
-**Prompt (summarised).** _To fill in by Cheryl._
+**Prompt (summarised).** Prompt (summarised): Asked AI to implement SEC-01 authentication and SEC-02 session management, including secure password hashing, account lockout, session expiry and logout protection.
+
+**Security claims:** Passwords are securely hashed using Argon2id, invalid login attempts are rejected, accounts lock after five failed attempts, session IDs regenerate after login, and sessions expire after 15 minutes of inactivity.
+
+**What the team did with it: **I reviewed and manually tested the authentication and session controls using Docker, MongoDB and Chrome Developer Tools. The tests confirmed password hashing, account lockout, session regeneration and inactivity timeout.
 
 **Output.** Argon2id hashing and account lockout (5 failed logins for 15 minutes), session-ID
 regeneration, a 15-minute inactivity timeout, secure session-cookie settings, cookie cleared on
@@ -124,6 +128,20 @@ ownership check. These are recorded in the report (section 7.2) and belong to SE
 SEC-03 respectively.
 
 **What the team did with it.** Chinedu reviewed the combined v1; no code was changed by hand.
+
+### Entry — v2, SEC-02 CSRF Remediation
+
+**Used by:** Cheryl Donga
+
+**Version affected:** v2
+
+**Change:** Replaced GET logout with POST logout and added CSRF token validation.
+
+**Verification:** Normal logout succeeded. A POST request without a valid CSRF token returned HTTP 403 Forbidden, and the session remained active.
+
+**Commit:** `85695e5`
+
+**Limitation:** The recorded retests were performed before integration into the shared v2 branch.
 
 
 
